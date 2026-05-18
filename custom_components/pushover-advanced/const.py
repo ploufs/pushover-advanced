@@ -20,4 +20,3 @@ ATTR_TIMESTAMP: Final = "timestamp"
 ATTR_ENCRYPTED_KEY: Final = "encrypted_key"
 
 CONF_USER_KEY: Final = "user_key"
-CONF_API_KEY: Final = "api_key"

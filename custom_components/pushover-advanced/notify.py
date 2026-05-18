@@ -23,6 +23,7 @@ from homeassistant.components.notify import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
+from homeassistant.const import CONF_API_KEY
 
 from .const import (
     ATTR_ATTACHMENT,
@@ -37,9 +38,7 @@ from .const import (
     ATTR_URL,
     ATTR_URL_TITLE,
     ATTR_ENCRYPTED_KEY,
-    CONF_USER_KEY,
-    CONF_API_KEY,
-    DOMAIN,
+    CONF_USER_KEY
 )
 
 _LOGGER = logging.getLogger(__name__)
