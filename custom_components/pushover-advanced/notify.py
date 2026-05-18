@@ -21,6 +21,7 @@ from homeassistant.components.notify import (
     BaseNotificationService,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
@@ -87,8 +88,8 @@ class PushoverNotificationService(BaseNotificationService):
         final = iv + ct + h
         return base64.b64encode(final).decode()
 
-    def send_message(self, message: str = "", **kwargs: Any) -> None:
-        """Send a message to a user."""
+    async def async_send_message(self, message: str = "", **kwargs: Any) -> None:
+        """Send a message to a user in aync."""
 
         # Extract params from data dict
         title = kwargs.get(ATTR_TITLE, ATTR_TITLE_DEFAULT)
@@ -132,24 +133,31 @@ class PushoverNotificationService(BaseNotificationService):
             if title is not None:
                 title = self.encrypt(title, encrypted_key)
 
-        try:
-            self.pushover.send_message(
-                user=self._user_key,
-                message=message,
-                device=",".join(kwargs.get(ATTR_TARGET, [])),
-                title=title,
-                url=url,
-                url_title=url_title,
-                image=image,
-                priority=priority,
-                retry=retry,
-                expire=expire,
-                callback_url=callback_url,
-                timestamp=timestamp,
-                sound=sound,
-                html=html,
-                ttl=ttl,
-                encrypted=encrypted,
-            )
-        except BadAPIRequestError as err:
-            raise HomeAssistantError(str(err)) from err
+        # create a dict of params to send to the API
+        data = {
+            "token": self.pushover.app_token,
+            "user": self._user_key,
+            "device": ",".join(kwargs.get(ATTR_TARGET, [])),
+            "message": message,
+            "title": title,
+            "url": url,
+            "url_title": url_title,
+            "priority": priority,
+            "retry": retry,
+            "expire": expire,
+            "ttl": ttl,
+            "callback_url": callback_url,
+            "timestamp": timestamp,
+            "sound": sound,
+            "html": html,
+            "encrypted": encrypted,
+        }
+        # Remove keys with None values
+        data = {k: v for k, v in data.items() if v is not None}
+
+        session = async_get_clientsession(self._hass)
+        async with session.post("https://api.pushover.net/1/messages.json", data=data) as resp:
+            if resp.status != 200:
+                raise HomeAssistantError(
+                    f"Pushover POST failed: {resp.status} {await resp.text()}"
+                )
