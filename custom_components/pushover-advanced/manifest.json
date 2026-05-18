@@ -1,0 +1,11 @@
+{
+  "domain": "pushoveradvanced",
+  "name": "Pushover Advanced",
+  "codeowners": ["@engrbm87","@ploufs"],
+  "config_flow": true,
+  "documentation": "https://www.home-assistant.io/integrations/pushover",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "loggers": ["pushoveradvanced_complete"],
+  "requirements": ["pushover_complete==1.2.0"]
+}
