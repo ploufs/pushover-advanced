@@ -72,7 +72,7 @@ class PushoverNotificationService(BaseNotificationService):
         self.pushover = pushover
 
 
-    def encrypt(plaintext: str, key_hex: str) -> str:
+    def encrypt(self, plaintext: str, key_hex: str) -> str:
         """Encrypt the plaintext using AES-256-CBC with gzip compression and HMAC-SHA256."""
         key = bytes.fromhex(key_hex)
 
