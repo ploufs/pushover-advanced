@@ -52,6 +52,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             DOMAIN,
             {
                 CONF_NAME: entry.data[CONF_NAME],
+                CONF_API_KEY: entry.data[CONF_API_KEY],
                 CONF_USER_KEY: entry.data[CONF_USER_KEY],
                 "entry_id": entry.entry_id,
             },
