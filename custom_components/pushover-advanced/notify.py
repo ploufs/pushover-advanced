@@ -11,8 +11,6 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.padding import PKCS7
 from cryptography.hazmat.backends import default_backend
 
-from pushover_complete import BadAPIRequestError, PushoverAPI
-
 from homeassistant.components.notify import (
     ATTR_DATA,
     ATTR_TARGET,
@@ -39,6 +37,7 @@ from .const import (
     ATTR_URL_TITLE,
     ATTR_ENCRYPTED_KEY,
     CONF_USER_KEY,
+    CONF_API_KEY,
     DOMAIN,
 )
 
@@ -55,9 +54,8 @@ async def async_get_service(
         return None
     # Uses legacy hass.data[DOMAIN] pattern
     # pylint: disable-next=home-assistant-use-runtime-data
-    pushover_api: PushoverAPI = hass.data[DOMAIN][discovery_info["entry_id"]]
     return PushoverNotificationService(
-        hass, pushover_api, discovery_info[CONF_USER_KEY]
+        hass, discovery_info[CONF_API_KEY], discovery_info[CONF_USER_KEY]
     )
 
 
@@ -65,12 +63,12 @@ class PushoverNotificationService(BaseNotificationService):
     """Implement the notification service for Pushover."""
 
     def __init__(
-        self, hass: HomeAssistant, pushover: PushoverAPI, user_key: str
+        self, hass: HomeAssistant, api_key: str, user_key: str
     ) -> None:
         """Initialize the service."""
         self._hass = hass
         self._user_key = user_key
-        self.pushover = pushover
+        self._api_key = api_key
 
 
     def encrypt(self, plaintext: str, key_hex: str) -> str:
@@ -135,7 +133,7 @@ class PushoverNotificationService(BaseNotificationService):
 
         # create a dict of params to send to the API
         data = {
-            "token": self.pushover.app_token,
+            "token": self._api_key,
             "user": self._user_key,
             "device": ",".join(kwargs.get(ATTR_TARGET, [])),
             "message": message,
