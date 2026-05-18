@@ -8,5 +8,5 @@
   "integration_type": "service",
   "iot_class": "cloud_push",
   "loggers": ["pushoveradvanced_complete"],
-  "requirements": ["pushover_complete==1.2.0"],
+  "requirements": ["pushover_complete==1.2.0"]
 }
