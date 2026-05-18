@@ -2,9 +2,9 @@
 
 from typing import Final
 
-DOMAIN: Final = "pushover"
-DATA_HASS_CONFIG: Final = "pushover_hass_config"
-DEFAULT_NAME: Final = "Pushover"
+DOMAIN: Final = "pushoveradvanced"
+DATA_HASS_CONFIG: Final = "pushoveradvanced_hass_config"
+DEFAULT_NAME: Final = "Pushover Advanced"
 
 ATTR_ATTACHMENT: Final = "attachment"
 ATTR_URL: Final = "url"
