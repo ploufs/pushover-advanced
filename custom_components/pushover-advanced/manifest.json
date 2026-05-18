@@ -1,7 +1,7 @@
 {
   "domain": "pushoveradvanced",
   "name": "Pushover Advanced",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "codeowners": ["@engrbm87","@ploufs"],
   "config_flow": true,
   "documentation": "https://www.home-assistant.io/integrations/pushover",

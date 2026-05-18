@@ -6,6 +6,8 @@ import hmac
 import hashlib
 import os
 import gzip
+import requests
+from http import HTTPStatus
 from typing import Any
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.padding import PKCS7
@@ -19,7 +21,6 @@ from homeassistant.components.notify import (
     BaseNotificationService,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
@@ -86,7 +87,7 @@ class PushoverNotificationService(BaseNotificationService):
         final = iv + ct + h
         return base64.b64encode(final).decode()
 
-    async def async_send_message(self, message: str = "", **kwargs: Any) -> None:
+    def send_message(self, message: str = "", **kwargs: Any) -> None:
         """Send a message to a user in aync."""
 
         # Extract params from data dict
@@ -153,9 +154,8 @@ class PushoverNotificationService(BaseNotificationService):
         # Remove keys with None values
         data = {k: v for k, v in data.items() if v is not None}
 
-        session = async_get_clientsession(self._hass)
-        async with session.post("https://api.pushover.net/1/messages.json", data=data) as resp:
-            if resp.status != 200:
-                raise HomeAssistantError(
-                    f"Pushover POST failed: {resp.status} {await resp.text()}"
-                )
+        response = requests.post("https://api.pushover.net/1/messages.json", data=data)
+        if response.status_code != HTTPStatus.OK:
+            _LOGGER.error("Pushsafer failed with: %s", response.text)
+        else:
+            _LOGGER.debug("Push send: %s", response.json())
