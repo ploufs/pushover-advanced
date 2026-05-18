@@ -6,10 +6,10 @@ import hmac
 import hashlib
 import os
 import gzip
+from typing import Any
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.padding import PKCS7
 from cryptography.hazmat.backends import default_backend
-from typing import Any
 
 from pushover_complete import BadAPIRequestError, PushoverAPI
 
